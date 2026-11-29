@@ -169,7 +169,7 @@ def timing_test(positions, returns, cost_bps: float = COST_BPS, min_shift: int =
 # --------------------------------------------------------------------------- #
 # Figure
 # --------------------------------------------------------------------------- #
-def plot_equity(d: pd.DataFrame, path=config.FIGURES_DIR / "backtest_equity.png", cost_bps: float = COST_BPS):
+def plot_equity(d: pd.DataFrame, path=config.FIGURES_DIR / "06_backtest_equity.png", cost_bps: float = COST_BPS):
     import matplotlib
 
     matplotlib.use("Agg")

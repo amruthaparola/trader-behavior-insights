@@ -184,17 +184,20 @@ def _h_from_ranks(ranks: np.ndarray, codes: np.ndarray) -> float:
     return float(12.0 / (n * (n + 1)) * np.sum(n_g[mask] * (mean_r - (n + 1) / 2) ** 2))
 
 
-def permutation_pvalue(values, codes, n_perm: int = 10000, rng=None) -> dict:
+def permutation_pvalue(values, codes, n_perm: int = 10000, rng=None, return_null: bool = False) -> dict:
     """Shuffle regime labels across days. Valid if days were exchangeable - but
     regimes persist (today's label predicts tomorrow's), so this is optimistic."""
     rng = rng or np.random.default_rng(config.RANDOM_SEED)
     ranks, codes = stats.rankdata(values), np.asarray(codes)
     h_obs = _h_from_ranks(ranks, codes)
     null = np.array([_h_from_ranks(ranks, rng.permutation(codes)) for _ in range(n_perm)])
-    return {"H": h_obs, "p": float((1 + np.sum(null >= h_obs)) / (1 + n_perm)), "n_null": n_perm}
+    out = {"H": h_obs, "p": float((1 + np.sum(null >= h_obs)) / (1 + n_perm)), "n_null": n_perm}
+    if return_null:
+        out["null"] = null
+    return out
 
 
-def circular_shift_pvalue(values, codes, min_shift: int = 30) -> dict:
+def circular_shift_pvalue(values, codes, min_shift: int = 30, return_null: bool = False) -> dict:
     """Rotate the label series against the PnL series by every shift k.
 
     Rotating keeps the *autocorrelation of both series* (runs of Fear days stay
@@ -207,7 +210,10 @@ def circular_shift_pvalue(values, codes, min_shift: int = 30) -> dict:
     h_obs = _h_from_ranks(ranks, codes)
     shifts = range(min_shift, n - min_shift + 1)
     null = np.array([_h_from_ranks(ranks, np.roll(codes, k)) for k in shifts])
-    return {"H": h_obs, "p": float((1 + np.sum(null >= h_obs)) / (1 + len(null))), "n_null": len(null)}
+    out = {"H": h_obs, "p": float((1 + np.sum(null >= h_obs)) / (1 + len(null))), "n_null": len(null)}
+    if return_null:
+        out["null"] = null
+    return out
 
 
 def global_tests(market_day: pd.DataFrame, value_col: str = "ret_on_volume", label_col: str = LABEL) -> dict:

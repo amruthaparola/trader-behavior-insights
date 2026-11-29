@@ -212,7 +212,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_bt = sub.add_parser("backtest", help="Step 6: sentiment-signal backtest on BTC")
     p_bt.set_defaults(func=cmd_backtest)
 
-    # Later steps add: `run` (full pipeline, Step 7).
+    p_run = sub.add_parser("run", help="Step 7: regenerate every table, figure and results.json")
+    p_run.set_defaults(func=lambda _a: __import__("sentiment_quant.run_analysis", fromlist=["run"]).run())
     return parser
 
 
