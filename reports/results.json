@@ -3,6 +3,7 @@
     "n_fills": 211181,
     "n_closing_fills": 104730,
     "n_accounts": 32,
+    "n_coins": 245,
     "n_trading_days_utc": 476,
     "first_day": "2023-04-30",
     "last_day": "2025-05-01",
@@ -33,6 +34,14 @@
       "win_rate_closes_only": 0.888624
     }
   },
+  "close_share_by_regime": {
+    "Extreme Fear": 0.53293,
+    "Fear": 0.486349,
+    "Neutral": 0.454389,
+    "Greed": 0.504502,
+    "Extreme Greed": 0.521485
+  },
+  "regime_persistence": 0.734737,
   "naive_trade_level_tests": {
     "n_observations": 104730,
     "anova_F": 7.351096,

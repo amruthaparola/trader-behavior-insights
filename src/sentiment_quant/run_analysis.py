@@ -64,6 +64,7 @@ def run() -> dict:
             "n_fills": len(t),
             "n_closing_fills": len(ds.closes),
             "n_accounts": t["account"].nunique(),
+            "n_coins": t["coin"].nunique(),
             "n_trading_days_utc": t["date"].nunique(),
             "first_day": t["date"].min(),
             "last_day": t["date"].max(),
@@ -78,6 +79,9 @@ def run() -> dict:
     wr = data.win_rate_comparison(t)
     _save_table(wr, "win_rate_correction")
     results["win_rate"] = wr[["win_rate_all_fills", "win_rate_closes_only"]].to_dict("index")
+    results["close_share_by_regime"] = (wr["n_closes"] / wr["n_fills"]).to_dict()
+    md_sorted = ds.market_day.sort_values("date")["sentiment"].astype(str)
+    results["regime_persistence"] = float((md_sorted == md_sorted.shift()).iloc[1:].mean())
     figures.win_rate_correction(wr)
 
     # ---- Step 3: inference -----------------------------------------------------------
